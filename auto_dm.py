@@ -23,22 +23,34 @@ from datetime import datetime, timedelta, timezone
 
 # =================== Event facts (edit here) ===================
 LINK = "https://theschoolfest.com/"
-WHEN = "5–6 Dec (Sat–Sun) · 10 AM–7 PM"
+# Wording changes by itself each day (India time): 5 Dec -> "today & tomorrow",
+# 6 Dec -> "today (last day!)", after 6 Dec -> bot stops sending event details
+# and only flags new comments/DMs to the team.
+_IST_DAY = (datetime.now(timezone.utc) + timedelta(hours=5, minutes=30)).date()
+EVENT_OVER = _IST_DAY > datetime(2026, 12, 6).date()
+if _IST_DAY >= datetime(2026, 12, 6).date():
+    ON = "today (last day!)"
+    WHEN = "Today, 6 Dec (last day!) · 10 AM–7 PM"
+    ON_DATE = "today, 6 Dec (last day!), 10 AM–7 PM"
+else:
+    ON = "today & tomorrow"
+    WHEN = "Today & tomorrow (5–6 Dec) · 10 AM–7 PM"
+    ON_DATE = "today & tomorrow (5–6 Dec), 10 AM–7 PM"
 WHERE = "Activatrium, Venus Grounds, Nehru Nagar, Ahmedabad"
 DETAILS = f"📅 {WHEN}\n📍 {WHERE}"
 
 # =================== Messages per intent =======================
 DM = {
     "register": (
-        "Hi! 👋 Here's your free registration link for The School Fest 🎓\n"
+        f"Hi! 👋 The School Fest is happening {ON}! 🎓 Register free here:\n"
         f"{LINK}\n\n{DETAILS}\nSee you there!"
     ),
     "price": (
-        "Hi! 👋 Entry to The School Fest is completely FREE 🎉\n"
+        f"Hi! 👋 Entry to The School Fest is completely FREE 🎉 and it's on {ON}!\n"
         f"Just register here: {LINK}\n\n{DETAILS}"
     ),
     "date": (
-        f"Hi! 👋 The School Fest is on {WHEN} 📅\n"
+        f"Hi! 👋 The School Fest is on {ON_DATE} 📅\n"
         f"📍 {WHERE}\n\nRegister free: {LINK}"
     ),
     "venue": (
@@ -48,13 +60,13 @@ DM = {
     "greeting": (
         "Hey, welcome to The School Fest! 😊🎓\n\n"
         "So glad you reached out. Looking for the right school for your child? "
-        "Come meet Ahmedabad's top schools, all in one place, on 5–6 Dec at Activatrium, Venus Grounds, Nehru Nagar.\n\n"
+        f"Come meet Ahmedabad's top schools, all in one place, {ON} at Activatrium, Venus Grounds, Nehru Nagar.\n\n"
         f"Entry is free, register here 👉 {LINK}\n\n"
         "Got a question? Just reply, we're here to help 💛"
     ),
     "praise": (
-        "Thank you so much! 💛\n"
-        f"Register free for The School Fest: {LINK}\n\n{DETAILS}"
+        f"Thank you so much! 💛 We're on {ON}, come say hi!\n"
+        f"Register free: {LINK}\n\n{DETAILS}"
     ),
     "partner_brand": (
         "Thank you for showing interest in being a part of our School Fest!\n\n"
@@ -78,17 +90,17 @@ CUSTOM_DM = {
     "18095984435689718": (
         "Hi! 👋 Thanks for commenting 🎓\n"
         "Here’s your link: https://theschoolfest.com/blog/questions-to-ask-schools\n"
-        "📅 The School Fest · 5–6 Dec · Activatrium, Venus Grounds, Nehru Nagar, Ahmedabad"
+        f"📅 The School Fest · {ON.capitalize()} · Activatrium, Venus Grounds, Nehru Nagar, Ahmedabad"
     ),
     "17965761393237970": (
         "Hi! 👋 Thanks for your interest 🎓\n"
         "Here’s your link: theschoolfest.com/blog/school-guide\n"
-        "Meet Ahmedabad’s top schools at The School Fest · 5–6 Dec, Activatrium, Venus Grounds, Nehru Nagar. See you there!"
+        f"Meet Ahmedabad’s top schools at The School Fest, {ON} at Activatrium, Venus Grounds, Nehru Nagar. See you there!"
     ),
 }
 
 PUBLIC_REPLY = "Sent! Check your DMs 📩"
-PRAISE_REPLY = "Thank you! 💛 See you at The School Fest 🎓"
+PRAISE_REPLY = f"Thank you! 💛 See you at The School Fest {ON} 🎓"
 CLOSED_DM_REPLY = "Hi! Register via the link in our bio 🎓"
 HANDLED_PREFIXES = ("Sent! Check your DMs", "Hi! Register via the link in our bio", "Thank you! 💛")
 
@@ -373,6 +385,8 @@ def handle_comment(c, media):
                 return True
             return post_reply(c["id"], user, reply)
         intent = "flag"
+    if EVENT_OVER and intent not in ("partner_brand", "partner_school"):
+        intent = "flag"
     if intent == "flag":
         flag(f"comment-{c['id']}", f"🚩 Comment from @{user}: {text[:60]}",
              f"**Comment:** {text}\n**From:** @{user}\n**Post:** {link}\n\n"
@@ -456,6 +470,8 @@ def handle_dms(own_id):
 
         if we_talked and intent in ("praise", "greeting"):
             continue  # "thanks" / "ok" after our reply - nothing to add
+        if EVENT_OVER and intent not in ("partner_brand", "partner_school"):
+            intent = "flag"  # event is over: let the team answer
         if intent == "flag" or (we_talked and intent not in ("price", "date", "venue", "register")):
             flag(f"dm-{last['id']}", f"🚩 DM from @{user}: {text[:60]}",
                  f"**Message:** {text}\n**From:** @{user}\n\n"
