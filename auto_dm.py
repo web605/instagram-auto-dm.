@@ -126,9 +126,9 @@ INTENT_RULES = [
     ("partner_school", r"participat|as a school|our school|my school|school owner|principal|trustee"),
     ("partner_brand", r"stall|booth|display|our products?|brand|sponsor|collab|exhibit|vendor|partner"),
     ("price", r"price|fees?|cost|free|ticket|charges?|paid|kitn[ae]|entry|₹|\brs\b|rupees?"),
-    ("date", r"\bdate|when|\bkab\b|timing|\btime|\bdays?\b|december|\bdec\b"),
-    ("venue", r"venue|where|kaha+n?|location|address|\bplace|map|jagah"),
-    ("register", r"regist|link|sign ?up|\bbook|\bpass\b|join|details|info|interested|\bschool|\bsend|\bshare|\bdm\b|how to"),
+    ("date", r"\bdate|when|\bkab\b|timing|timming|tym|\btime|\bdays?\b|december|\bdec\b"),
+    ("venue", r"venue|venu|veneu|vanue|where|whr|kaha+n?|kidhar|location|locatio|lokation|loction|addres|adress|adres|addr|adrs|\bplace|map|jagah"),
+    ("register", r"regist|regst|rgist|rejist|link|sign ?up|\bbook|\bpass\b|join|details|info|interested|\bschool|\bsend|\bshare|\bdm\b|how to"),
     ("greeting", r"^\W*(hi+|hello+|hey+|helo|hlo|namaste|namaskar|hii+)\b"),
     ("praise", r"love|great|nice|cool|awesome|amazing|wow|looking forward|excited|super|good|congrat|best|thank|👏|🔥|❤|😍|🥳|🙌"),
 ]
